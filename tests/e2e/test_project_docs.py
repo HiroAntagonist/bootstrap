@@ -5,8 +5,6 @@ import re
 
 import pytest
 
-from bootstrap.cli import app
-
 DOCS = [
     "README.md",
     "CLAUDE.md",
@@ -33,13 +31,6 @@ def referenced_paths(text):
     links = re.findall(r"\]\(([^)#:]+)\)", text)
     inline_code = re.findall(r"`([\w.-]+(?:/[\w.-]*)+|[\w.-]+\.(?:md|yml|toml))`", text)
     return links + inline_code
-
-
-@pytest.fixture(params=["python", "go"])
-def project(request, runner, temp_workspace):
-    result = runner.invoke(app, ["init", "my-app", "--backend", request.param])
-    assert result.exit_code == 0, result.stdout
-    return temp_workspace / "my-app"
 
 
 @pytest.mark.parametrize("doc", DOCS)

@@ -1,5 +1,6 @@
+import os
+
 import typer
-import httpx
 from rich.console import Console
 from rich.panel import Panel
 # Generated Client Imports
@@ -9,7 +10,7 @@ from {{ project_name_snake }}_api.api.default import check_health
 app = typer.Typer()
 console = Console()
 
-API_URL = "http://localhost:8000"
+API_URL = os.environ.get("API_URL", "http://localhost:8000")
 
 @app.command()
 def health():
@@ -18,12 +19,15 @@ def health():
     try:
         # sync_detailed returns a Response object with .status_code and .parsed content
         response = check_health.sync_detailed(client=client)
-        if response.status_code == 200:
-            console.print(Panel(f"[green]Status: {response.parsed.status}[/green]\nVersion: {response.parsed.version}\nRuntime: {response.parsed.runtime}", title="System Health"))
-        else:
-            console.print(f"[red]Error: Backend returned {response.status_code}[/red]")
     except Exception as e:
         console.print(f"[red]Error: Could not connect to backend or API error. {e}[/red]")
+        raise typer.Exit(code=1) from e
+
+    if response.status_code != 200:
+        console.print(f"[red]Error: Backend returned {response.status_code}[/red]")
+        raise typer.Exit(code=1)
+
+    console.print(Panel(f"[green]Status: {response.parsed.status}[/green]\nVersion: {response.parsed.version}\nRuntime: {response.parsed.runtime}", title="System Health"))
 
 @app.command()
 def hello():

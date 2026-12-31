@@ -34,8 +34,19 @@ task health
 ## Testing
 
 ```bash
+# Backend tests
 task test
+
+# End-to-end tests, which start their own backend
+task test:e2e
 ```
+
+## Settings
+
+| Environment variable | Used by | Default |
+|---|---|---|
+| `PORT` | Backend, when started with `task dev` | `8000` |
+| `API_URL` | CLI | `http://localhost:8000` |
 
 ## Documentation
 

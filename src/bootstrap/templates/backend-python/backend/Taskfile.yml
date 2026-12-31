@@ -5,7 +5,7 @@ tasks:
     desc: Start development server
     cmds:
       - echo "🚀 Starting Backend (Python)..."
-      - uv run uvicorn src.backend.main:app --reload
+      - uv run uvicorn src.backend.main:app --reload --port ${PORT:-8000}
 
   test:
     desc: Run tests

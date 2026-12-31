@@ -1,0 +1,88 @@
+# ABOUTME: Fixtures for end-to-end tests that run the real backend and CLI.
+# ABOUTME: Each test session gets its own backend on a free port.
+
+import os
+import signal
+import socket
+import subprocess
+import time
+from collections.abc import Callable, Iterator
+from pathlib import Path
+
+import httpx
+import pytest
+
+PROJECT_ROOT = Path(__file__).parents[2]
+STARTUP_TIMEOUT_SECONDS = 60
+SHUTDOWN_TIMEOUT_SECONDS = 10
+
+
+def find_free_port() -> int:
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        port: int = sock.getsockname()[1]
+        return port
+
+
+def wait_until_healthy(url: str, process: subprocess.Popen[bytes], log_path: Path) -> None:
+    deadline = time.monotonic() + STARTUP_TIMEOUT_SECONDS
+    while time.monotonic() < deadline:
+        if process.poll() is not None:
+            pytest.fail(f"Backend exited during startup:\n{log_path.read_text()}")
+        try:
+            if httpx.get(f"{url}/health").status_code == 200:
+                return
+        except httpx.TransportError:
+            pass
+        time.sleep(0.1)
+    pytest.fail(f"Backend was not healthy after {STARTUP_TIMEOUT_SECONDS}s:\n{log_path.read_text()}")
+
+
+def stop(process: subprocess.Popen[bytes]) -> None:
+    """Stop the process and the children it started, which share its process group."""
+    try:
+        os.killpg(process.pid, signal.SIGTERM)
+        process.wait(timeout=SHUTDOWN_TIMEOUT_SECONDS)
+    except ProcessLookupError:
+        pass
+    except subprocess.TimeoutExpired:
+        os.killpg(process.pid, signal.SIGKILL)
+        process.wait()
+
+
+@pytest.fixture(scope="session")
+def backend_url(tmp_path_factory: pytest.TempPathFactory) -> Iterator[str]:
+    """Start the backend on a free port, wait for /health, yield its URL, then stop it."""
+    port = find_free_port()
+    url = f"http://127.0.0.1:{port}"
+    log_path = tmp_path_factory.mktemp("backend") / "backend.log"
+    with log_path.open("wb") as log:
+        process = subprocess.Popen(
+            ["task", "dev"],
+            cwd=PROJECT_ROOT / "services" / "backend",
+            env={**os.environ, "PORT": str(port)},
+            stdout=log,
+            stderr=subprocess.STDOUT,
+            start_new_session=True,
+        )
+        try:
+            wait_until_healthy(url, process, log_path)
+            yield url
+        finally:
+            stop(process)
+
+
+@pytest.fixture
+def run_cli() -> Callable[..., subprocess.CompletedProcess[str]]:
+    """Return a function that runs the CLI: run_cli("health", api_url=backend_url)."""
+
+    def run(*args: str, api_url: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            ["uv", "run", "{{ project_name }}-cli", *args],
+            cwd=PROJECT_ROOT,
+            env={**os.environ, "API_URL": api_url},
+            capture_output=True,
+            text=True,
+        )
+
+    return run
