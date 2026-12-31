@@ -36,6 +36,21 @@ tasks:
       - uv run openapi-python-client generate --path api/openapi.yaml --output-path packages/{{ project_name_snake }}_api/src/{{ project_name_snake }}_api --overwrite --meta none
       - uv sync --reinstall-package {{ project_name_snake }}_api
 
+  docker:build:
+    desc: Build the backend image
+    cmds:
+      - docker build --file services/backend/Dockerfile --tag {{ project_name_kebab }}-backend .
+
+  docker:test:
+    desc: Start the backend image and check its /health endpoint
+    cmds:
+      - echo "Not implemented" && exit 1
+
+  deploy:
+    desc: Deploy the backend to Fly.io
+    cmds:
+      - fly deploy . --config infra/fly.toml --dockerfile services/backend/Dockerfile
+
   db:migrate:
     desc: Run database migrations
     cmds:

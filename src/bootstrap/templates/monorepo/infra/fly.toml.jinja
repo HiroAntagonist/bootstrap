@@ -1,11 +1,18 @@
-app = "{{ project_name }}"
+app = "{{ project_name_kebab }}"
 primary_region = "sjc"
 
-[build]
-  dockerfile = "backend/Dockerfile"
+[env]
+  PORT = "8000"
 
 [http_service]
-  internal_port = 8080
+  internal_port = 8000
   force_https = true
-  auto_stop_machines = true
+  auto_stop_machines = "stop"
   auto_start_machines = true
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/health"
+    grace_period = "10s"
+    interval = "30s"
+    timeout = "5s"

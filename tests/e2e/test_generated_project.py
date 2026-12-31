@@ -36,8 +36,8 @@ def test_ci_installs_the_tools_the_backend_needs(project, ci_steps):
     assert ("actions/setup-go" in actions) == has_go_backend
 
 
-def test_ci_only_contains_the_test_job(workflow):
-    assert list(workflow["jobs"]) == ["test"]
+def test_ci_tests_the_project_and_its_image(workflow):
+    assert list(workflow["jobs"]) == ["test", "image"]
 
 
 def test_initial_branch_triggers_ci(runner, temp_workspace, monkeypatch):
