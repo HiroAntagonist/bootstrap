@@ -1,7 +1,12 @@
+# ABOUTME: Adds components, such as shared packages, to a generated project.
+# ABOUTME: Package names are normalized to the naming convention of each language.
+
 import typer
 from rich.console import Console
 from pathlib import Path
 import copier
+
+from bootstrap.naming import parse_project_name
 
 console = Console()
 app = typer.Typer(help="Add components to the project.")
@@ -20,9 +25,10 @@ def add_package(
     packages_dir = root_dir / "packages"
     packages_dir.mkdir(exist_ok=True)
     
-    package_path = packages_dir / name
+    names = parse_project_name(name)
+    package_path = packages_dir / names.kebab
     if package_path.exists():
-        console.print(f"[red]Error: Package directory '{name}' already exists in packages/.[/red]")
+        console.print(f"[red]Error: Package directory '{names.kebab}' already exists in packages/.[/red]")
         raise typer.Exit(code=1)
 
     templates_dir = Path(__file__).parent.parent / "templates"
@@ -33,9 +39,12 @@ def add_package(
         console.print(f"[red]Error: Template for package type '{type}' not found.[/red]")
         raise typer.Exit(code=1)
 
-    console.print(f"[bold]Adding {type} package: {name}[/bold]")
+    console.print(f"[bold]Adding {type} package: {names.kebab}[/bold]")
     
-    data = {"package_name": name}
+    data = {
+        "package_name": names.kebab,
+        "package_name_snake": names.snake,
+    }
     
     copier.run_copy(
         src_path=str(template_path),
@@ -44,7 +53,7 @@ def add_package(
         unsafe=True
     )
     
-    console.print(f"[green]Package '{name}' created successfully in packages/{name}[/green]")
+    console.print(f"[green]Package '{names.kebab}' created successfully in packages/{names.kebab}[/green]")
 
 @app.command("component") # Renaming the old 'add' command logic roughly to 'component' or keeping it? 
 # The user request was "bootstrap add package". The old command was "bootstrap add <component>".
