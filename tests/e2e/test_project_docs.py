@@ -11,7 +11,7 @@ DOCS = [
     "README.md",
     "CLAUDE.md",
     "AGENTS.md",
-    "docs/layout.md",
+    "docs/LAYOUT.md",
     "docs/VISION.md",
     "docs/ARCHITECTURE.md",
     "docs/adr/README.md",
@@ -54,7 +54,7 @@ def test_claude_instructions_import_agent_instructions(project):
     assert (project / "CLAUDE.md").read_text() == "@AGENTS.md\n"
 
 
-@pytest.mark.parametrize("doc", ["README.md", "AGENTS.md", "docs/layout.md"])
+@pytest.mark.parametrize("doc", ["README.md", "AGENTS.md", "docs/LAYOUT.md"])
 def test_docs_only_reference_existing_paths(project, doc):
     text = (project / doc).read_text()
     paths = referenced_paths(text)
