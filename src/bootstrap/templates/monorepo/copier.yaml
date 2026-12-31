@@ -22,13 +22,6 @@ project_name_lower:
   help: lowercase variant (Go convention)
   when: false
 
-deploy_target:
-  type: str
-  default: fly
-  choices:
-    - fly
-    - k8s
-
 backend_type:
   type: str
   choices:

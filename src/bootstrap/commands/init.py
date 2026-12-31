@@ -12,14 +12,9 @@ class Backend(str, Enum):
     PYTHON = "python"
     GO = "go"
 
-class Deploy(str, Enum):
-    FLY = "fly"
-    K8S = "k8s"
-
 def init_project(
     project_name: str = typer.Argument(..., help="Name of the project directory to create"),
     backend: Backend = typer.Option(..., "--backend", "-b", help="Backend language choice"),
-    deploy: Deploy = typer.Option(Deploy.FLY, "--deploy", "-d", help="Deployment target"),
     create_remote: bool = typer.Option(False, "--remote", help="Create a GitHub remote repository"),
     private_remote: bool = typer.Option(True, "--private/--public", help="Visibility of the remote repository"),
     force: bool = typer.Option(False, "--force", "-f", help="Overwrite existing directory"),
@@ -41,7 +36,6 @@ def init_project(
 
     console.print(f"[bold]Initializing project: {project_name}[/bold]")
     console.print(f"Backend: [cyan]{backend.value}[/cyan]")
-    console.print(f"Deploy: [cyan]{deploy.value}[/cyan]")
     
     # Check if directory exists
     if project_path.exists():
@@ -60,7 +54,6 @@ def init_project(
         "project_name_kebab": names.kebab,
         "project_name_lower": names.lower,
         "backend_type": backend.value,
-        "deploy_target": deploy.value,
     }
 
     # 1. Monorepo Base

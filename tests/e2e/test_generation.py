@@ -1,5 +1,3 @@
-import os
-from pathlib import Path
 from bootstrap.cli import app
 
 def test_init_python_project(runner, temp_workspace):
@@ -39,3 +37,11 @@ def test_init_existing_directory_fails(runner, temp_workspace):
     
     assert result.exit_code == 1
     assert "already exists" in result.stdout
+
+def test_init_rejects_deploy_option(runner, temp_workspace):
+    """Fly.io is the only deployment target, so there is nothing to choose."""
+    result = runner.invoke(app, ["init", "my-app", "--backend", "python", "--deploy", "k8s"])
+
+    assert result.exit_code == 2
+    assert "No such option" in result.output
+    assert not (temp_workspace / "my-app").exists()

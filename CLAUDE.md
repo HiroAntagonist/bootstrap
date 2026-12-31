@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Bootstrap CLI is a scaffolding tool for creating production-ready SaaS applications as monorepos. It uses Copier/Jinja2 templating to generate projects supporting Python (FastAPI) or Go (net/http) backends with deployment configurations for Fly.io or Kubernetes.
+Bootstrap CLI is a scaffolding tool for creating production-ready SaaS applications as monorepos. It uses Copier/Jinja2 templating to generate projects supporting Python (FastAPI) or Go (net/http) backends with deployment configuration for Fly.io.
 
 ## Commands
 
