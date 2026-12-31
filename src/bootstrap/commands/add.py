@@ -22,13 +22,15 @@ def add_package(
     if not (root_dir / "pyproject.toml").exists() and not (root_dir / "taskfile.yml").exists():  # loose check
          console.print("[yellow]Warning: Could not detect project root (no pyproject.toml or taskfile.yml found).[/yellow]")
     
-    packages_dir = root_dir / "packages"
-    packages_dir.mkdir(exist_ok=True)
+    # Go packages live in their own directory, which the uv workspace excludes
+    packages_location = "packages/go" if type == "go" else "packages"
+    packages_dir = root_dir / packages_location
+    packages_dir.mkdir(parents=True, exist_ok=True)
     
     names = parse_project_name(name)
     package_path = packages_dir / names.kebab
     if package_path.exists():
-        console.print(f"[red]Error: Package directory '{names.kebab}' already exists in packages/.[/red]")
+        console.print(f"[red]Error: Package directory '{names.kebab}' already exists in {packages_location}/.[/red]")
         raise typer.Exit(code=1)
 
     templates_dir = Path(__file__).parent.parent / "templates"
@@ -44,6 +46,7 @@ def add_package(
     data = {
         "package_name": names.kebab,
         "package_name_snake": names.snake,
+        "package_name_lower": names.lower,
     }
     
     copier.run_copy(
@@ -53,7 +56,7 @@ def add_package(
         unsafe=True
     )
     
-    console.print(f"[green]Package '{names.kebab}' created successfully in packages/{names.kebab}[/green]")
+    console.print(f"[green]Package '{names.kebab}' created successfully in {packages_location}/{names.kebab}[/green]")
 
 @app.command("component") # Renaming the old 'add' command logic roughly to 'component' or keeping it? 
 # The user request was "bootstrap add package". The old command was "bootstrap add <component>".

@@ -1,5 +1,5 @@
 # ABOUTME: End-to-end tests for adding shared packages to a generated project.
-# ABOUTME: Builds and imports the generated packages with the real uv toolchain.
+# ABOUTME: Builds and imports the generated packages with the real uv and go toolchains.
 
 import subprocess
 
@@ -35,6 +35,18 @@ def test_python_package_builds_and_imports(runner, project, name):
     assert (project / "packages/my-core-lib/src/my_core_lib/__init__.py").exists()
     run("uv", "build", "--package", "my-core-lib", cwd=project)
     run("uv", "run", "--package", "my-core-lib", "python", "-c", "import my_core_lib", cwd=project)
+
+
+@pytest.mark.parametrize("name", EQUIVALENT_NAMES)
+def test_go_package_compiles_and_workspace_syncs(runner, project, name):
+    result = runner.invoke(app, ["add", "package", name, "--type", "go"])
+    assert result.exit_code == 0, result.stdout
+
+    package_dir = project / "packages/go/my-core-lib"
+    assert (package_dir / "mycorelib.go").exists()
+    assert run("go", "list", "-f", "{{.ImportPath}} {{.Name}}", cwd=package_dir).strip() == "my-core-lib mycorelib"
+    run("go", "build", "./...", cwd=package_dir)
+    run("uv", "sync", cwd=project)
 
 
 @pytest.mark.parametrize("package_type", ["python", "go"])

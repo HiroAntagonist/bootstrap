@@ -18,6 +18,7 @@ members = ["services/*", "apps/*", "packages/*"]
 {% else %}
 members = ["apps/*", "packages/*"]
 {% endif %}
+exclude = ["packages/go"]  # Go packages have no pyproject.toml
 
 [tool.uv.sources]
 "{{ project_name }}-cli" = { workspace = true }
