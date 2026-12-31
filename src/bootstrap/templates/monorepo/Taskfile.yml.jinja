@@ -24,6 +24,11 @@ tasks:
       - cd services/backend && task test
       # Future: cd packages/api-client && npm test
 
+  test:e2e:
+    desc: Run end-to-end tests against the real backend and CLI
+    cmds:
+      - uv run pytest tests/e2e
+
   generate:api:
     desc: Generate API Client from OpenAPI spec
     cmds:
