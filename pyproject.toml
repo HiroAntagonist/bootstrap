@@ -29,6 +29,7 @@ test = [
     "pytest>=7.0",
     "pytest-mock",
     "pytest-cov",
+    "pyyaml",
     "mypy",
     "ruff"
 ]

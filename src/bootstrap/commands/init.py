@@ -97,7 +97,7 @@ def init_project(
         if not (project_path / ".git").exists():
             # Use sh or subprocess
             import subprocess
-            subprocess.run(["git", "init"], cwd=project_path, check=True, stdout=subprocess.DEVNULL)
+            subprocess.run(["git", "init", "--initial-branch=main"], cwd=project_path, check=True, stdout=subprocess.DEVNULL)
             subprocess.run(["git", "add", "."], cwd=project_path, check=True, stdout=subprocess.DEVNULL)
             subprocess.run(["git", "commit", "-m", "Initial commit from bootstrap"], cwd=project_path, check=True, stdout=subprocess.DEVNULL)
             

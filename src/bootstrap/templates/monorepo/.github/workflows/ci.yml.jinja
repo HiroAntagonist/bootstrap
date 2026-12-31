@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+      - name: Install task
+        uses: go-task/setup-task@v2
+{%- if backend_type == 'go' %}
+      - name: Install Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: services/backend/go.mod
+          cache-dependency-path: services/backend/go.mod
+{%- endif %}
+      - name: Set up project
+        run: task setup
+      - name: Run backend tests
+        run: task test
+      - name: Run end-to-end tests
+        run: task test:e2e
