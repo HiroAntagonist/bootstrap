@@ -96,6 +96,15 @@ def init_project(
     except subprocess.CalledProcessError as e:
         console.print(f"[yellow]Could not lock dependencies: {e.stderr}[/yellow]")
 
+    # Generate the API client so the initial commit contains it
+    console.print("[dim]Generating API client...[/dim]")
+    try:
+        subprocess.run(["task", "generate:api"], cwd=project_path, check=True, capture_output=True, text=True)
+    except FileNotFoundError:
+        console.print("[yellow]Could not generate the API client: 'task' is not installed.[/yellow]")
+    except subprocess.CalledProcessError as e:
+        console.print(f"[yellow]Could not generate the API client: {e.stderr}[/yellow]")
+
     # 4. Git Init & Remote
     console.print("[dim]Step 3: Initializing Git (with logs) ...[/dim]")
     try:

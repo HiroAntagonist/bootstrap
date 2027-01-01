@@ -39,3 +39,5 @@ Edit `api/openapi.yaml`, then regenerate the client:
 ```bash
 task generate:api
 ```
+
+Commit the regenerated client together with the specification. CI runs `task check:api`, which fails if they don't match.

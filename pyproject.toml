@@ -30,7 +30,7 @@ dev = [
     "pytest-mock",
     "pytest-cov",
     "pyyaml",
-    "mypy",
+    "pyright[nodejs]",
     "ruff"
 ]
 
@@ -43,11 +43,11 @@ include = ["src/bootstrap/templates"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
-[tool.mypy]
-files = ["src"]
-exclude = ["src/bootstrap/templates/"]
-strict = true
-ignore_missing_imports = true
+[tool.pyright]
+include = ["src"]
+exclude = ["src/bootstrap/templates"]
+pythonVersion = "3.12"
+typeCheckingMode = "strict"
 
 [tool.ruff]
 line-length = 120

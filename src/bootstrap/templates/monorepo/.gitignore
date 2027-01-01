@@ -65,11 +65,6 @@ node_modules/
 npm-debug.log
 yarn-error.log
 
-# MyPy
-.mypy_cache/
-.dmypy.json
-dmypy.json
-
 # Ruff
 .ruff_cache/
 

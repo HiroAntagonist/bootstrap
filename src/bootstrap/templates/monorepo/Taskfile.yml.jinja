@@ -33,6 +33,12 @@ tasks:
         done
       # Future: cd packages/api-client && npm test
 
+  typecheck:
+    desc: Check the types of every Python app, service, and package
+    cmds:
+      # --all-packages installs packages that no app or service depends on yet
+      - uv run --all-packages pyright --warnings
+
   test:e2e:
     desc: Run end-to-end tests against the real backend and CLI
     cmds:
@@ -44,6 +50,18 @@ tasks:
       - echo "⚙️ Generating API client..."
       - uv run openapi-python-client generate --path api/openapi.yaml --output-path packages/{{ project_name_snake }}_api/src/{{ project_name_snake }}_api --overwrite --meta none
       - uv sync --reinstall-package {{ project_name_snake }}_api
+
+  check:api:
+    desc: Check that the committed API client matches the OpenAPI spec
+    cmds:
+      - task: generate:api
+      - |
+        changes="$(git status --porcelain --untracked-files=all -- packages/{{ project_name_snake }}_api/src)"
+        if [ -n "$changes" ]; then
+          echo "$changes"
+          echo "Commit the regenerated API client."
+          exit 1
+        fi
 
   docker:build:
     desc: Build the backend image
