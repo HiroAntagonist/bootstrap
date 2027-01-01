@@ -19,6 +19,7 @@ REQUIRED_TOOLS = [
 
 DOCKER_TIMEOUT_SECONDS = 10
 
+
 def is_docker_engine_running() -> bool:
     """Check the engine, which is separate from the docker command."""
     try:
@@ -26,17 +27,18 @@ def is_docker_engine_running() -> bool:
     except subprocess.TimeoutExpired:
         return False
 
+
 def check_tools() -> None:
     """Check if all required tools are installed."""
     console.print("[bold]Checking environment...[/bold]")
-    
+
     table = Table(title="Tool Status")
     table.add_column("Tool", style="cyan")
     table.add_column("Status", style="bold")
     table.add_column("Path", style="dim")
-    
+
     all_ok = True
-    
+
     for tool, desc in REQUIRED_TOOLS:
         path = shutil.which(tool)
         if path and tool == "docker" and not is_docker_engine_running():
@@ -50,13 +52,15 @@ def check_tools() -> None:
             status = "[red]MISSING[/red]"
             path_str = f"Install from: {desc}"
             all_ok = False
-            
+
         table.add_row(tool, status, path_str)
-        
+
     console.print(table)
-    
+
     if not all_ok:
-        console.print("\n[red]Some tools are missing or not running. Please fix them to ensure full functionality.[/red]")
+        console.print(
+            "\n[red]Some tools are missing or not running. Please fix them to ensure full functionality.[/red]"
+        )
         raise typer.Exit(code=1)
     else:
         console.print("\n[green]All systems normal. You are ready to bootstrap![/green]")

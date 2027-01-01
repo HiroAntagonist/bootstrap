@@ -20,14 +20,17 @@ app.command(name="doctor")(doctor.check_tools)
 app.command(name="init")(init.init_project)
 app.add_typer(add.app, name="add")
 
+
 def main() -> None:
     """Entry point for the CLI."""
     app()
+
 
 @app.command()
 def version() -> None:
     """Show version."""
     console.print(f"Bootstrap CLI v{installed_version('bootstrap')}", highlight=False)
+
 
 if __name__ == "__main__":
     main()

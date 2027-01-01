@@ -9,9 +9,11 @@ from bootstrap.naming import parse_project_name
 
 console = Console()
 
+
 class Backend(str, Enum):
     PYTHON = "python"
     GO = "go"
+
 
 def init_project(
     project_name: str = typer.Argument(..., help="Name of the project directory to create"),
@@ -30,14 +32,14 @@ def init_project(
     # __file__ is src/bootstrap/commands/init.py
     # Templates are at src/bootstrap/templates
     templates_dir = Path(__file__).parent.parent / "templates"
-    
+
     if not templates_dir.exists():
         console.print(f"[red]Error: Templates directory not found at {templates_dir}[/red]")
         raise typer.Exit(code=1)
 
     console.print(f"[bold]Initializing project: {project_name}[/bold]")
     console.print(f"Backend: [cyan]{backend.value}[/cyan]")
-    
+
     # Check if directory exists
     if project_path.exists():
         if not force:
@@ -46,7 +48,7 @@ def init_project(
             raise typer.Exit(code=1)
         else:
             console.print(f"[yellow]Warning: Overwriting existing directory '{project_name}'[/yellow]")
-    
+
     # Common Data for Templates
     data = {
         "project_name": names.original,
@@ -63,10 +65,10 @@ def init_project(
         src_path=str(templates_dir / "monorepo"),
         dst_path=str(project_path),
         data=data,
-        overwrite=True, # We handled the top-level check
-        unsafe=True # Local template
+        overwrite=True,  # We handled the top-level check
+        unsafe=True,  # Local template
     )
-    
+
     # 2. Backend
     console.print(f"[dim]Step 2: Scaffolding {backend.value} Backend...[/dim]")
     backend_template = templates_dir / f"backend-{backend.value}"
@@ -76,7 +78,7 @@ def init_project(
             dst_path=str(project_path / "services"),
             data=data,
             overwrite=True,
-            unsafe=True
+            unsafe=True,
         )
     else:
         console.print(f"[yellow]Warning: Backend template for {backend.value} not found, skipping...[/yellow]")
@@ -84,7 +86,7 @@ def init_project(
     # 3. Rename CLI script if needed or post-processing
     # The monorepo template creates `cli/main.py`.
     # We might want to rename or ensure permissions.
-    
+
     # Lock dependencies so the initial commit can be built reproducibly
     console.print("[dim]Locking dependencies...[/dim]")
     try:
@@ -98,16 +100,27 @@ def init_project(
     console.print("[dim]Step 3: Initializing Git (with logs) ...[/dim]")
     try:
         if not (project_path / ".git").exists():
-            subprocess.run(["git", "init", "--initial-branch=main"], cwd=project_path, check=True, stdout=subprocess.DEVNULL)
+            subprocess.run(
+                ["git", "init", "--initial-branch=main"], cwd=project_path, check=True, stdout=subprocess.DEVNULL
+            )
             subprocess.run(["git", "add", "."], cwd=project_path, check=True, stdout=subprocess.DEVNULL)
-            subprocess.run(["git", "commit", "-m", "Initial commit from bootstrap"], cwd=project_path, check=True, stdout=subprocess.DEVNULL)
-            
+            subprocess.run(
+                ["git", "commit", "-m", "Initial commit from bootstrap"],
+                cwd=project_path,
+                check=True,
+                stdout=subprocess.DEVNULL,
+            )
+
             if create_remote:
                 vis_flag = "--private" if private_remote else "--public"
-                console.print(f"[dim]Step 4: Creating {vis_flag.replace('--','')} GitHub remote...[/dim]")
+                console.print(f"[dim]Step 4: Creating {vis_flag.replace('--', '')} GitHub remote...[/dim]")
                 # Requres gh cli
                 try:
-                    subprocess.run(["gh", "repo", "create", project_name, vis_flag, "--source=.", "--remote=origin", "--push"], cwd=project_path, check=True)
+                    subprocess.run(
+                        ["gh", "repo", "create", project_name, vis_flag, "--source=.", "--remote=origin", "--push"],
+                        cwd=project_path,
+                        check=True,
+                    )
                 except subprocess.CalledProcessError:
                     console.print("[red]Failed to create GitHub remote. Is 'gh' installed and authenticated?[/red]")
         else:
