@@ -28,9 +28,11 @@ bootstrap init my-saas --backend go
 bootstrap doctor
 ```
 
-### Add a component
+### Add a shared package
 ```bash
-bootstrap add web
+bootstrap add package my-lib --type python
+# OR
+bootstrap add package my-lib --type go
 ```
 
 ## Development
@@ -43,4 +45,9 @@ bootstrap add web
 3. Run locally:
    ```bash
    uv run bootstrap --help
+   ```
+4. Lint and test. The tests need `task`, `go`, `gh`, and a running Docker engine:
+   ```bash
+   task lint
+   task test
    ```
