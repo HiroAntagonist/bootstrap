@@ -15,7 +15,7 @@ app = typer.Typer(help="Add components to the project.")
 def add_package(
     name: str = typer.Argument(..., help="Name of the package to add"),
     type: str = typer.Option("python", "--type", "-t", help="Package type (python or go)"),
-):
+) -> None:
     """Add a new shared package."""
     root_dir = Path.cwd()
     # Basic check to see if we are in a project root
@@ -65,7 +65,7 @@ def add_package(
 # The request was specifically for "bootstrap add package".
 def add_component(
     component: str = typer.Argument(..., help="Component to add (e.g., 'web', 'ios')"),
-):
+) -> None:
     """Add a new component (app/service)."""
     # ... existing logic ...
     console.print(f"[bold]Adding component: {component}[/bold]")

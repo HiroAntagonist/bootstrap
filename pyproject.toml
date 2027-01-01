@@ -24,8 +24,8 @@ dependencies = [
 [project.scripts]
 bootstrap = "bootstrap.cli:app"
 
-[project.optional-dependencies]
-test = [
+[dependency-groups]
+dev = [
     "pytest>=7.0",
     "pytest-mock",
     "pytest-cov",
@@ -40,10 +40,17 @@ packages = ["src/bootstrap"]
 [tool.hatch.build]
 include = ["src/bootstrap/templates"]
 
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
 [tool.mypy]
+files = ["src"]
+exclude = ["src/bootstrap/templates/"]
 strict = true
 ignore_missing_imports = true
 
 [tool.ruff]
 line-length = 120
+# Generated projects lint the templates with their own settings
+extend-exclude = ["src/bootstrap/templates"]
 target-version = "py312"

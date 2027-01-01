@@ -26,7 +26,7 @@ def is_docker_engine_running() -> bool:
     except subprocess.TimeoutExpired:
         return False
 
-def check_tools():
+def check_tools() -> None:
     """Check if all required tools are installed."""
     console.print("[bold]Checking environment...[/bold]")
     

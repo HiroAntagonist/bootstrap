@@ -19,7 +19,7 @@ def init_project(
     create_remote: bool = typer.Option(False, "--remote", help="Create a GitHub remote repository"),
     private_remote: bool = typer.Option(True, "--private/--public", help="Visibility of the remote repository"),
     force: bool = typer.Option(False, "--force", "-f", help="Overwrite existing directory"),
-):
+) -> None:
     """Initialize a new SaaS project."""
     project_path = Path(project_name).resolve()
 
