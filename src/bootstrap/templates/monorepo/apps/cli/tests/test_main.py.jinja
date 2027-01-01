@@ -1,0 +1,13 @@
+# ABOUTME: Tests for the CLI commands.
+# ABOUTME: Runs commands in-process, without a backend.
+
+from typer.testing import CliRunner
+
+from cli.main import app
+
+
+def test_hello_names_the_project():
+    result = CliRunner().invoke(app, ["hello"])
+
+    assert result.exit_code == 0
+    assert "Hello from {{ project_name }} CLI" in result.output

@@ -28,7 +28,7 @@ jobs:
 {%- endif %}
       - name: Set up project
         run: task setup
-      - name: Run backend tests
+      - name: Run tests
         run: task test
       - name: Run end-to-end tests
         run: task test:e2e

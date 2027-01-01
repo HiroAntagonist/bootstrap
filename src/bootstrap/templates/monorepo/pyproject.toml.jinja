@@ -72,11 +72,13 @@ ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 {% if backend_type == 'python' %}
-testpaths = ["apps/cli", "services/backend/tests"]
+testpaths = ["apps", "services", "packages"]
 {% else %}
-testpaths = ["apps/cli"]
+testpaths = ["apps", "packages"]
 {% endif %}
 python_files = ["test_*.py"]
 python_functions = ["test_*"]
+# Lets test files in different packages share a name
+addopts = ["--import-mode=importlib"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"

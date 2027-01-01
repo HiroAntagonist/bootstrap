@@ -1,8 +1,9 @@
 # ABOUTME: Tests for the backend's HTTP endpoints.
 # ABOUTME: Calls the application directly, without starting a server.
 
-from backend.main import app
 from fastapi.testclient import TestClient
+
+from backend.main import app
 
 client = TestClient(app)
 

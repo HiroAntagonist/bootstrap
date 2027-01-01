@@ -18,10 +18,19 @@ tasks:
       - cd services/backend && task dev
 
   test:
-    desc: Run all tests
+    desc: Run the tests of every app, service, and package
     cmds:
       - echo "🧪 Running tests..."
+      # --all-packages installs packages that no app or service depends on yet
+      - uv run --all-packages pytest
+      {%- if backend_type == 'go' %}
       - cd services/backend && task test
+      {%- endif %}
+      - |
+        for package in packages/go/*/; do
+          [ -d "$package" ] || continue
+          (cd "$package" && go test ./...) || exit 1
+        done
       # Future: cd packages/api-client && npm test
 
   test:e2e:
