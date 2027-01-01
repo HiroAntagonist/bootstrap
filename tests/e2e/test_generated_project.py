@@ -1,6 +1,7 @@
 # ABOUTME: End-to-end tests that a generated project and its CI workflow work out of the box.
 # ABOUTME: Runs the commands from the CI workflow inside the generated project.
 
+import re
 import subprocess
 
 import pytest
@@ -80,3 +81,14 @@ def test_initial_branch_triggers_ci(runner, temp_workspace, monkeypatch):
 
     branch = subprocess.check_output(["git", "branch", "--show-current"], cwd=temp_workspace / "my-app", text=True)
     assert branch.strip() == "main"
+
+
+def test_python_version_matches_backend_image(project, run):
+    """Tests run on the Python version that is deployed, whatever else is installed."""
+    version = (project / ".python-version").read_text().strip()
+    assert run("uv", "run", "--no-project", "python", "--version", cwd=project).startswith(f"Python {version}.")
+
+    dockerfile = (project / "services/backend/Dockerfile").read_text()
+    image_versions = set(re.findall(r"^FROM python:([\d.]+)", dockerfile, flags=re.MULTILINE))
+    has_python_backend = (project / "services/backend/pyproject.toml").exists()
+    assert image_versions == ({version} if has_python_backend else set())
