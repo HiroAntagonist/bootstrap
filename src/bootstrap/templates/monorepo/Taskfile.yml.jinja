@@ -44,7 +44,14 @@ tasks:
   docker:test:
     desc: Start the backend image and check its /health endpoint
     cmds:
-      - echo "Not implemented" && exit 1
+      - defer: docker rm --force {{ project_name_kebab }}-backend-test
+      - docker run --detach --name {{ project_name_kebab }}-backend-test --publish 127.0.0.1::8000 {{ project_name_kebab }}-backend
+      - |
+        url="http://$(docker port {{ project_name_kebab }}-backend-test 8000/tcp)/health" &&
+          curl --fail --silent --show-error --retry 20 --retry-delay 1 --retry-all-errors "$url" || {
+          docker logs {{ project_name_kebab }}-backend-test
+          exit 1
+        }
 
   deploy:
     desc: Deploy the backend to Fly.io

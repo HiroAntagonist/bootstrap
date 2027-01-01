@@ -28,6 +28,36 @@ def test_ci_commands_pass_in_generated_project(project, run, ci_steps):
         run(*command.split(), cwd=project)
 
 
+@pytest.fixture
+def docker():
+    """Require a running Docker engine, because a skipped image test would look like a pass."""
+    if subprocess.run(["docker", "info"], capture_output=True).returncode != 0:
+        pytest.fail("Docker is not running. Start it (for example, with 'colima start') and run the tests again.")
+
+
+@pytest.mark.parametrize("backend", ["python", "go"])
+def test_ci_image_commands_pass_in_generated_project(docker, runner, temp_workspace, run, backend):
+    name = f"bootstrap-test-{backend}"
+    result = runner.invoke(app, ["init", name, "--backend", backend])
+    assert result.exit_code == 0, result.stdout
+    project = temp_workspace / name
+    steps = yaml.safe_load((project / ".github/workflows/ci.yml").read_text())["jobs"]["image"]["steps"]
+    commands = [step["run"] for step in steps if "run" in step]
+    assert commands == ["task docker:build", "task docker:test"]
+
+    try:
+        for command in commands:
+            run(*command.split(), cwd=project)
+    finally:
+        subprocess.run(["docker", "image", "rm", "--force", f"{name}-backend"], capture_output=True)
+
+
+def test_initial_commit_includes_locked_dependencies(project, run):
+    """The backend image is built from the lockfile, so CI needs it from the first commit."""
+    assert "uv.lock" in run("git", "ls-files", cwd=project).splitlines()
+    run("uv", "lock", "--check", cwd=project)
+
+
 def test_ci_installs_the_tools_the_backend_needs(project, ci_steps):
     actions = {step["uses"].split("@")[0] for step in ci_steps if "uses" in step}
     has_go_backend = (project / "services/backend/go.mod").exists()

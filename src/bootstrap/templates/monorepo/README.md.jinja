@@ -9,7 +9,8 @@ _Describe what {{ project_name }} does and who it is for._
 - `go` (Go toolchain)
 {%- endif %}
 - `task` (task runner)
-- `docker` (for the local database and Redis in `infra/docker-compose.yml`)
+- `docker` (for the backend image, and the local database and Redis in `infra/docker-compose.yml`)
+- `fly` (Fly.io CLI, only for deploying)
 
 ## Getting Started
 
@@ -47,6 +48,28 @@ task test:e2e
 |---|---|---|
 | `PORT` | Backend, when started with `task dev` | `8000` |
 | `API_URL` | CLI | `http://localhost:8000` |
+
+## Deployment
+
+The backend runs on Fly.io as a container image. Build it and check it locally:
+
+```bash
+task docker:build
+task docker:test
+```
+
+Before the first deployment, log in and create the app. App names are shared by all Fly.io users, so if `{{ project_name_kebab }}` is taken, choose another name and update `app` in `infra/fly.toml`:
+
+```bash
+fly auth login
+fly apps create {{ project_name_kebab }}
+```
+
+Then deploy:
+
+```bash
+task deploy
+```
 
 ## Documentation
 

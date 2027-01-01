@@ -1,3 +1,4 @@
+import subprocess
 import typer
 from enum import Enum
 from pathlib import Path
@@ -84,12 +85,19 @@ def init_project(
     # The monorepo template creates `cli/main.py`.
     # We might want to rename or ensure permissions.
     
+    # Lock dependencies so the initial commit can be built reproducibly
+    console.print("[dim]Locking dependencies...[/dim]")
+    try:
+        subprocess.run(["uv", "lock"], cwd=project_path, check=True, capture_output=True, text=True)
+    except FileNotFoundError:
+        console.print("[yellow]Could not lock dependencies: 'uv' is not installed.[/yellow]")
+    except subprocess.CalledProcessError as e:
+        console.print(f"[yellow]Could not lock dependencies: {e.stderr}[/yellow]")
+
     # 4. Git Init & Remote
     console.print("[dim]Step 3: Initializing Git (with logs) ...[/dim]")
     try:
         if not (project_path / ".git").exists():
-            # Use sh or subprocess
-            import subprocess
             subprocess.run(["git", "init", "--initial-branch=main"], cwd=project_path, check=True, stdout=subprocess.DEVNULL)
             subprocess.run(["git", "add", "."], cwd=project_path, check=True, stdout=subprocess.DEVNULL)
             subprocess.run(["git", "commit", "-m", "Initial commit from bootstrap"], cwd=project_path, check=True, stdout=subprocess.DEVNULL)
