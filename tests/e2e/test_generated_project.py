@@ -59,6 +59,13 @@ def test_initial_commit_includes_locked_dependencies(project, run):
     run("uv", "lock", "--check", cwd=project)
 
 
+def test_initial_commit_includes_editor_settings(project, run):
+    """Everyone who clones the project gets the same editor setup."""
+    committed = run("git", "ls-files", ".vscode", cwd=project).splitlines()
+
+    assert committed == [".vscode/extensions.json", ".vscode/settings.json"]
+
+
 def test_ci_installs_the_tools_the_backend_needs(project, ci_steps):
     actions = {step["uses"].split("@")[0] for step in ci_steps if "uses" in step}
     has_go_backend = (project / "services/backend/go.mod").exists()
