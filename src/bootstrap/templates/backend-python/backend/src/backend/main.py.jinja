@@ -9,10 +9,10 @@ class HealthResponse(BaseModel):
     runtime: str
 
 @app.get("/health", response_model=HealthResponse)
-def health_check():
+def health_check() -> HealthResponse:
     """Health check endpoint."""
-    return {"status": "ok", "version": "0.1.0", "runtime": "python"}
+    return HealthResponse(status="ok", version="0.1.0", runtime="python")
 
 @app.get("/")
-def read_root():
+def read_root() -> dict[str, str]:
     return {"Hello": "{{ project_name }}"}

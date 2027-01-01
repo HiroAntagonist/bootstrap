@@ -30,6 +30,8 @@ jobs:
         run: task setup
       - name: Check API client
         run: task check:api
+      - name: Check types
+        run: task typecheck
       - name: Run tests
         run: task test
       - name: Run end-to-end tests

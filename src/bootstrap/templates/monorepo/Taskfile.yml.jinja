@@ -33,6 +33,12 @@ tasks:
         done
       # Future: cd packages/api-client && npm test
 
+  typecheck:
+    desc: Check the types of every Python app, service, and package
+    cmds:
+      # --all-packages installs packages that no app or service depends on yet
+      - uv run --all-packages mypy
+
   test:e2e:
     desc: Run end-to-end tests against the real backend and CLI
     cmds:
