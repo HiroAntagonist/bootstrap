@@ -1,7 +1,6 @@
 # ABOUTME: Tests for the project name normalization utility.
 # ABOUTME: Covers snake_case, PascalCase, kebab-case, camelCase, and single-word inputs.
 
-import pytest
 from bootstrap.naming import parse_project_name, ProjectNames
 
 

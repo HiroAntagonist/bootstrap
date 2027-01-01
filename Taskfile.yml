@@ -16,7 +16,7 @@ tasks:
     cmds:
       - uv run ruff check .
       - uv run ruff format .
-      - uv run mypy .
+      - uv run mypy
 
   run:
     desc: Run the CLI

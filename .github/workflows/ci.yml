@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+      - name: Install task
+        uses: go-task/setup-task@v2
+      - name: Install Go
+        uses: actions/setup-go@v7
+        with:
+          go-version: "1.27"
+          cache: false
+      - name: Set git identity for the commits that bootstrap init makes
+        run: |
+          git config --global user.name "CI"
+          git config --global user.email "ci@example.com"
+      - name: Set up project
+        run: task setup
+      - name: Lint
+        run: task lint
+      - name: Check that formatting changed nothing
+        run: git diff --exit-code
+      - name: Run tests
+        run: task test

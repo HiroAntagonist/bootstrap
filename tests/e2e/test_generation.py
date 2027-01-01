@@ -1,5 +1,6 @@
 from bootstrap.cli import app
 
+
 def test_init_python_project(runner, temp_workspace):
     """Test initializing a Python project."""
     result = runner.invoke(app, ["init", "my-py-app", "--backend", "python"])
@@ -14,6 +15,7 @@ def test_init_python_project(runner, temp_workspace):
     assert (project_root / "apps/cli/src/cli/main.py").exists()
     assert (project_root / "packages/my_py_app_api").exists()
     assert (project_root / ".gitignore").exists()
+
 
 def test_init_go_project(runner, temp_workspace):
     """Test initializing a Go project."""
@@ -30,13 +32,15 @@ def test_init_go_project(runner, temp_workspace):
     assert (project_root / "Taskfile.yml").exists()
     assert (project_root / "packages/my_go_app_api").exists()
 
+
 def test_init_existing_directory_fails(runner, temp_workspace):
     """Test failure when directory exists."""
     (temp_workspace / "duplicate").mkdir()
     result = runner.invoke(app, ["init", "duplicate", "--backend", "python"])
-    
+
     assert result.exit_code == 1
     assert "already exists" in result.stdout
+
 
 def test_init_rejects_deploy_option(runner, temp_workspace):
     """Fly.io is the only deployment target, so there is nothing to choose."""
