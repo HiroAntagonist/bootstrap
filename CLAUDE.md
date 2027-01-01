@@ -11,7 +11,7 @@ Bootstrap CLI is a scaffolding tool for creating production-ready SaaS applicati
 ```bash
 task setup          # Install dependencies (runs uv sync)
 task test           # Run all tests (uv run pytest tests/)
-task lint           # Lint and format (ruff check/format + mypy)
+task lint           # Lint and format (ruff check/format + pyright)
 task run -- <args>  # Run the CLI (uv run bootstrap <args>)
 
 # Run a single test
