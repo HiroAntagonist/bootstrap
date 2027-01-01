@@ -28,6 +28,8 @@ jobs:
 {%- endif %}
       - name: Set up project
         run: task setup
+      - name: Check API client
+        run: task check:api
       - name: Run tests
         run: task test
       - name: Run end-to-end tests

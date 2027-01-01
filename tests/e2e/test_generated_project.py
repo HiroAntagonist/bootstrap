@@ -23,7 +23,7 @@ def ci_steps(workflow):
 
 def test_ci_commands_pass_in_generated_project(project, run, ci_steps):
     commands = [step["run"] for step in ci_steps if "run" in step]
-    assert commands == ["task setup", "task test", "task test:e2e"]
+    assert commands == ["task setup", "task check:api", "task test", "task test:e2e"]
 
     for command in commands:
         run(*command.split(), cwd=project)
